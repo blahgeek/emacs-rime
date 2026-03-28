@@ -931,11 +931,16 @@ By default the input-method will not handle DEL, so we need this command."
   (rime--show-candidate)
   (rime--refresh-mode-state))
 
+(defun rime--this-command-related-to-rime-p ()
+  "Return t or nil about whether this command is related to rime."
+  (or (not (symbolp this-command))
+      (eq this-command 'handle-switch-frame)  ;; this event may happen with posframe
+      (string-prefix-p "rime-" (symbol-name this-command))
+      (string-match-p "self-insert" (symbol-name this-command))))
+
 (defun rime--clear-state-before-unrelated-command ()
   "Clear state if this command is unrelated to rime."
-  (unless (or (not (symbolp this-command))
-              (string-prefix-p "rime-" (symbol-name this-command))
-              (string-match-p "self-insert" (symbol-name this-command)))
+  (unless (rime--this-command-related-to-rime-p)
     (rime--clear-state)))
 
 (defun rime--commit (value)
@@ -977,9 +982,7 @@ rime."
 
 (defun rime--commit1-before-unrelated-command ()
   "Commit the 1st item if this command is unrelated to rime."
-  (unless (or (not (symbolp this-command))
-              (string-prefix-p "rime-" (symbol-name this-command))
-              (string-match-p "self-insert" (symbol-name this-command)))
+  (unless (rime--this-command-related-to-rime-p)
     (rime-commit1)))
 
 (defun rime--refresh-mode-state ()
